@@ -1,2 +1,8 @@
-# mtg-draft-analytics
-Analysis of MTG limited draft data using 17lands public datasets using SQL
+# Magic: The Gathering Draft Data Analysis
+In this project, I conduct analysis using performance statistics for cards in the popular fantasy card game Magic: The Gathering (MTG). I am doing this project primarily to learn SQL and other analysis tools, but also, with MTG being one of my passions, to hopefully uncover performance metrics that can be used to improve my own or others gameplay. 
+
+Specifically, I am analyzing cards from the Foundations set in the context of drafting, using the [17lands](https://www.17lands.com/) public datasets for Foundations Premier Draft. These datasets can be found [here](https://www.17lands.com/public_datasets).
+
+
+For those who are not familiar with these terms, I will explain briefly to provide context for my project, as well as provide hyperlinks to some more in-depth resources. [Magic: The Gathering](https://magic.wizards.com/en/intro) is a fantasy-themed strategy game, where players duel each other with decks of cards. [Draft](https://magic.wizards.com/en/formats/booster-draft) is a way to play MTG where players do not contruct their decks beforehand, but rather, build decks on the fly by selecting (drafting) cards from randomized packs. So there is a card-selection aspect to the strategy in addition to normal game-play. Finally, [Foundations](https://magic.wizards.com/en/products/foundations) is a specific MTG card set, which is a collection of cards released together. In the context of drafting, [Foundations](https://magic.wizards.com/en/products/foundations) is the card pool of 281 total cards that we could possibly get to build our decks from. This means we have 281 cards that we want to analyze and collect performance metrics for.
+
