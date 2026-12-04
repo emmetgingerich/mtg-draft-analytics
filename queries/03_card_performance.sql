@@ -1,0 +1,8 @@
+-- ------------------------------------------------
+-- CARDS WITH ABOVE AVERAGE GIH WIN RATE BY RARITY
+-- How many cards of each rarity beat the format average?
+-- Hint: you need a subquery to get the format average first,
+-- then compare each card to it using CASE WHEN, then GROUP BY rarity
+-- New concept: subquery in WHERE clause
+-- Tables to use: card_stats
+-- ------------------------------------------------

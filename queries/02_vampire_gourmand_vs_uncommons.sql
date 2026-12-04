@@ -2,12 +2,7 @@
 -- Vampire Gourmand is a very strong card, one of the best uncommons in the set.
 -- Lets quickly see how it ranks vs. other uncommons
 
-SELECT 
-	cs.card_name,
-	cs.gih_wr,
-	RANK() OVER (ORDER BY cs.gih_wr DESC)
-FROM card_stats cs
-JOIN cards c ON cs.card_name = c.name
-WHERE c.rarity = 'uncommon'
-	AND c.expansion = 'FDN'
-ORDER BY cs.gih_wr DESC;
+SELECT card_name, rarity, color, gih_wr, RANK() OVER (ORDER BY gih_wr DESC) as rank_amoung_uncommons
+FROM card_stats
+WHERE rarity = 'uncommon'
+ORDER BY gih_wr DESC;

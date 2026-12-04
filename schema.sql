@@ -1,5 +1,11 @@
 -- Data Source: 17lands public datasets
 
+DROP TABLE IF EXISTS card_stats;
+DROP TABLE IF EXISTS games;
+DROP TABLE IF EXISTS draft_picks;
+DROP TABLE IF EXISTS card_stats_calculated;
+DROP TABLE IF EXISTS card_stats;
+
 -- Table 1: All cards in MTG Arena
 -- Source: cards.csv
 CREATE TABLE IF NOT EXISTS cards (
@@ -65,13 +71,16 @@ CREATE TABLE IF NOT EXISTS games (
 -- Mirrors exactly what is shown on 17lands
 -- Built primarily from the game data
 -- One row per card in FDN set
-CREATE TABLE IF NOT EXISTS card_stats (
+CREATE TABLE IF NOT EXISTS card_stats_calculated (
     card_name TEXT PRIMARY KEY,
-    -- Draft metrics (from draft_picks table)
+    -- Card information (source: cards.csv)
+    color TEXT,
+    rarity TEXT,
+    -- Draft metrics (source draft_data_public.FDN.PremierDraft.csv)
     num_picked INTEGER, -- # Picked: times card was drafted
     ata REAL, -- Average Taken At
     md_rate REAL, -- % How often it makes the maindeck
-    -- Game metrics (from games table)
+    -- Game metrics (source game_data_public.FDN.PremierDraft.csv)
     gp_num INTEGER, -- # GP: games where card was in deck
     gp_wr REAL, -- GP WR: win rate when in deck
     oh_num INTEGER, -- # OH: games where card was in opening hand
@@ -83,4 +92,29 @@ CREATE TABLE IF NOT EXISTS card_stats (
     gns_num INTEGER, -- # GNS: games where card was in deck but never seen
     gns_wr REAL, -- GNS WR: win rate when never drawn
     iih REAL -- IIH: GIH WR minus GNS WR (improvement in hand)
+);
+
+-- Table 5: Official 17lands card ratings
+-- Downloaded directly from 17lands.com/public_datasets
+-- Used for validation against our own calculated card_stats
+CREATE TABLE IF NOT EXISTS card_stats (
+    card_name TEXT PRIMARY KEY,
+    color TEXT,
+    rarity TEXT,
+    num_seen INTEGER,
+    alsa REAL,
+    num_picked INTEGER,
+    ata REAL,
+    gp_num INTEGER,
+    pct_gp TEXT,
+    gp_wr TEXT,
+    oh_num INTEGER,
+    oh_wr TEXT,
+    gd_num INTEGER,
+    gd_wr TEXT,
+    gih_num INTEGER,
+    gih_wr TEXT,
+    gns_num INTEGER,
+    gns_wr TEXT,
+    iih TEXT
 );

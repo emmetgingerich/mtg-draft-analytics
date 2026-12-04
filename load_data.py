@@ -120,6 +120,13 @@ deck_cols = [col for col in games_full_df.columns if col.startswith("deck_")]
 card_names = [col.replace("deck_", "") for col in deck_cols]
 print(f"Found {len(card_names)} cards to calculate stats for...")
 
+# Build a lookup from cards_df for color and rarity
+# Build two lookups:
+# fdn_only - FDN printings specifically (correct rarity for this set)
+# fdn_cards - all printings (fallback for Special Guest cards)
+fdn_only  = cards_df[cards_df["expansion"] == "FDN"].set_index("name")
+fdn_cards = cards_df.set_index("name")
+
 card_stats = []
 
 for card in card_names:
@@ -132,38 +139,40 @@ for card in card_names:
      # Filter to only games where this card was in the deck
      played = games_full_df[games_full_df[deck_col] > 0].copy()
 
-     # Skip cards with very few games to avoid misleading stats
-     if len(played) < 200:
+     # Skip cards with no game data at all
+     if len(played) == 0:
           continue
      
      # ---- GAME METRICS ----
+     # 500 game minimum per stat matches 17lands threshold
+     # Stats below this threshold are set to NULL
 
      # GP: games played
      gp_num = len(played)
-     gp_wr = round(played["won"].mean(), 4)
+     gp_wr  = round(played["won"].mean(), 4) if gp_num >= 500 else None
 
      # OH: opening hand
      oh_games = played[played[oh_col] > 0]
-     oh_num = len(oh_games)
-     oh_wr = round(oh_games["won"].mean(), 4) if oh_num > 0 else None
+     oh_num   = len(oh_games)
+     oh_wr    = round(oh_games["won"].mean(), 4) if oh_num >= 500 else None
 
      # GD: drawn after opening hand (drawn > 0 but opening hand == 0)
      gd_games = played[(played[drawn_col] > 0) & (played[oh_col] == 0)]
-     gd_num = len(gd_games)
-     gd_wr = round(gd_games["won"].mean(), 4) if gd_num > 0 else None
+     gd_num   = len(gd_games)
+     gd_wr    = round(gd_games["won"].mean(), 4) if gd_num >= 500 else None
 
      # GIH: ever in hand (opening hand OR drawn)
      gih_games = played[(played[oh_col] + played[drawn_col]) > 0]
-     gih_num = len(gih_games)
-     gih_wr = round(gih_games["won"].mean(), 4) if gih_num > 0 else None
+     gih_num   = len(gih_games)
+     gih_wr    = round(gih_games["won"].mean(), 4) if gih_num >= 500 else None
 
      # GNS: in deck but never seen (not in opener, not drawn, not tutored)
      gns_games = played[
           (played[oh_col] + played[drawn_col] + played[tutored_col]) == 0]
-     gns_num = len(gns_games)
-     gns_wr = round(gns_games["won"].mean(), 4) if gns_num > 0 else None
+     gns_num   = len(gns_games)
+     gns_wr    = round(gns_games["won"].mean(), 4) if gns_num >= 500 else None
 
-     # IIH: improvement in hand
+     # IIH: only calculate if both components have sufficient data
      iih = round(gih_wr - gns_wr, 4) if (gih_wr and gns_wr) else None
 
      # ---- DRAFT METRICS ----
@@ -175,9 +184,32 @@ for card in card_names:
      md_rate = round(card_picks[
           "pick_maindeck_rate"].mean(), 4) if num_picked > 0 else None
 
+     # Look up card metadata - prefer FDN printing for correct rarity
+     if card in fdn_only.index:
+          # Use FDN printing - guarantees correct rarity for this set
+          card_row = fdn_only.loc[card]
+          if isinstance(card_row, pd.DataFrame):
+               card_row = card_row.iloc[0]
+     elif card in fdn_cards.index:
+          # Fall back to any printing for Special Guest cards
+          card_row = fdn_cards.loc[card]
+          if isinstance(card_row, pd.DataFrame):
+               card_row = card_row.iloc[0]
+     else:
+          card_row = None
+
+     color  = card_row["color_identity"] if card_row is not None else None
+     rarity = card_row["rarity"] if card_row is not None else None
+     
+     # Skip basic lands - not relevant for card performance analysis
+     if rarity == 'basic':
+          continue
+
      # ---- SAVE THIS CARD'S STATS ----
      card_stats.append({
          "card_name": card,
+         "color": color,
+         "rarity": rarity,
          "num_picked": num_picked,
          "ata": ata,
          "md_rate": md_rate,
@@ -201,8 +233,35 @@ print(f"Calculated stats for {len(card_stats)} cards!")
 # ----------------------------------------
 print("Saving card stats to database...")
 card_stats_df = pd.DataFrame(card_stats)
-card_stats_df.to_sql("card_stats", conn, if_exists="replace", index=False)
+card_stats_df.to_sql("card_stats_calculated", conn, if_exists="replace", index=False)
 print(f"Saved stats for {len(card_stats_df)} cards to card_stats table!")
+
+# ----------------------------------------
+# Step 7b: Load 17lands official card ratings
+# ----------------------------------------
+print("Loading 17lands official card ratings...")
+ratings_df = pd.read_csv("data/card-ratings-2026-05-29.csv")
+
+# Rename columns to match our naming convention
+ratings_df.columns = [
+    "card_name", "color", "rarity", "num_seen", "alsa",
+    "num_picked", "ata", "gp_num", "pct_gp", "gp_wr",
+    "oh_num", "oh_wr", "gd_num", "gd_wr", "gih_num",
+    "gih_wr", "gns_num", "gns_wr", "iih"
+]
+
+# Convert percentage strings to decimals for all win rate columns
+pct_cols = ["gp_wr", "oh_wr", "gd_wr", "gih_wr", "gns_wr", "iih", "pct_gp"]
+for col in pct_cols:
+    ratings_df[col] = (ratings_df[col]
+        .str.replace('%', '', regex=False)
+        .str.replace('pp', '', regex=False)
+        .str.strip()
+        .pd.to_numeric(errors='coerce')
+        / 100)
+
+ratings_df.to_sql("card_stats", conn, if_exists="replace", index=False)
+print(f"Loaded {len(ratings_df)} cards into card_stats_17lands!")
 
 # ----------------------------------------
 # Step 8: Close the connection

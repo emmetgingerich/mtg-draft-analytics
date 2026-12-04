@@ -183,3 +183,4 @@ cython_debug/
 # MTG project specific
 data/
 *.db
+.DS_Store
