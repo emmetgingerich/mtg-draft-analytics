@@ -207,24 +207,24 @@ for card in card_names:
 
      # ---- SAVE THIS CARD'S STATS ----
      card_stats.append({
-         "card_name": card,
-         "color": color,
-         "rarity": rarity,
-         "num_picked": num_picked,
-         "ata": ata,
-         "md_rate": md_rate,
-         "gp_num": gp_num,
-         "gp_wr": gp_wr,
-         "oh_num": oh_num,
-         "oh_wr": oh_wr,
-         "gd_num": gd_num,
-         "gd_wr": gd_wr,
-         "gih_num": gih_num,
-         "gih_wr": gih_wr,
-         "gns_num": gns_num,
-         "gns_wr": gns_wr,
-         "iih": iih
-     })
+          "card_name": card,
+          "color": color,
+          "rarity": rarity,
+          "num_picked": num_picked,
+          "ata": ata,
+          "md_rate": md_rate,
+          "gp_num": gp_num,
+          "gp_wr": gp_wr,
+          "oh_num": oh_num,
+          "oh_wr": oh_wr,
+          "gd_num": gd_num,
+          "gd_wr": gd_wr,
+          "gih_num": gih_num,
+          "gih_wr": gih_wr,
+          "gns_num": gns_num,
+          "gns_wr": gns_wr,
+          "iih": iih
+          })
 
 print(f"Calculated stats for {len(card_stats)} cards!")
 

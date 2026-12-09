@@ -1,4 +1,6 @@
 # Magic: The Gathering Draft Data Analysis
+**Note that this project is not complete or in it's final form. There may be spelling, grammar, or other mistakes. I am still in the process of adding new content and revising the current report.**
+
 In this project, I conduct analysis using performance statistics for cards in the popular fantasy card game Magic: The Gathering (MTG). I am doing this project primarily to learn SQL and other analysis tools, but also, with MTG being one of my passions, to hopefully uncover performance metrics that can be used to improve my own or others gameplay. 
 
 Specifically, I am analyzing cards from the Foundations set in the context of drafting on , using the [17lands](https://www.17lands.com/) public datasets for Foundations Premier Draft. These datasets can be found [here](https://www.17lands.com/public_datasets).
@@ -46,21 +48,14 @@ To see details on how I calculated each stat, refer to [`load_data.py`](load_dat
 > exercise.
 
 <!--
-Talk about: ### Minimum Sample Size Threshold 
-Cards with fewer than 500 games played are excluded from win rate 
-analysis. This matches the threshold used by 17lands and prevents 
-low-frequency cards like Omniscience and Grim Tutor from distorting 
-aggregate statistics. These cards appear so rarely in drafts that their 
-win rates reflect unusual circumstances rather than typical draft performance.
-^
-^ This is AI tho
+In the intro to each section explain and give backround to someone unfamiliar, provide many links for further reading, but then get detailed and explain as if they are a high level drafter in your analysis.
 -->
 
 
-<!-- This is a single-line comment -->
 
 
 ## Format Overview
+
 <!--
 Things to talk about:
 - WIN RATE BY PLAYER RANK
@@ -69,16 +64,56 @@ higher ranked players face tougher opponents so their win rates are lower.
 - Add a graph of the performance of colors
 -->
 
+
+
+# IN PROGRESS
+
 ## Archetype Analysis
+Deck archetypes are an extremely important concept in limited. Not only for your own play and deckbuilding, but also for predicting your opponent and metagame analysis. But what exactly is an archetype in the context of limited? 
+<!--
+More generally, a deck archetype in MTG is defined as a common strategy or reoccuring theme that decks have. For example *aggro* decks are an archetype focused on early aggression and winning the game within the first few turn, while *control* decks are much slower, look to disrupt their opponents gameplan, and take time accumulating an advantage in order to win.
+-->
+Archetypes in limited are defined primarily by the ten two-color combinations. Every MTG set is intentionally built to support a common theme within each color pair. For example in Foundations, White-Blue is built around creatures with flying, while White-Black is built around gaining life. Drafters almost always try to settle into a two-color combination over the course of a draft. They make descisions on drafting, deck building, and game play based on this two-color-archetype.
+
+This makes two-color archetypes a good way to break down and understand the FDN format. As a drafter, having extensive knowledge on every archetype is key. Much of this knowledge can and should be gained from experience, intuition, and anecdotal evidence. But statistical analysis can reveal or confirm extremely important facts that cannot be confidently determined through regular play. With 17lands data aggregated into 2-color FDN archetypes, we can do analysis on which color pairs work the best, which cards make them work, and how they perform against each other. In this section of my analysis I will attempt to answer those questions and many more. Hopefully we can find some interesting if not valuable insights along the way.
+
+In this analysis we will be primarily focusing on the two-color archetypes as they make up 92% of the metagame. Obviously, a drafter has freedom in what colors they draft and archetypes consisting of one, three, four, or even five colors can often emerge within a format's metagame (see chart below). The chart below shows every color combination's share of the metagame.
+
+![Meta share by deck colors](images/02_archetype_analysis/02-01_meta_share_by_deck_colors.png)
+
+Here we see that some mono-colored and three-colored decks are played, however they make up such a small portion of the meta that they are not relevant to include in the bulk of our analysis. Mono-green and maybe mono-white will be looked at, but everything beyond that no.
+
+>**Note on splashing:** A deck is considered [splashing](#splash-analysis) a color if it contains 1 to 3 cards of a color outside of its main colors. We therefore group decks that are splashing by their main colors. So a white-blue deck splashing black is counted as a two-color deck in our groupings.
+
+![Total percentage of meta by number of colors](images/02_archetype_analysis/02-03_colors_per_deck.png)
+
+
+Because of the quantity of games, every two-color deck is able to be measured to within $\pm 0.5$ points of precision in a 95% confidence interval. While mono or three-color decks are only predicted with 95% confidence on intervals that are 2–9 times larger. This difference in precision is simply due to the sample size of games. Ultimately, we choose to focus on 2-color decks because they dominate the format, analyzing them provides the most valuable insights for the average player.
+
+![Confidence intervals for winrates](images/02_archetype_analysis/02-04_win_rate_confidence_intervals.png)
+
+Naturally an interesting statistic we see right of the bat is that mono-white decks have the highest winrate at 59.7% $\pm$ 1.0%. Other color combinations don't even come close to mono white, and it's gap between the other color combos is too large to be atributed to luck. I hypothesize that the mono color decks' stand-out statistics are not because those decks are inherently better, but rather caused by uncommon draft circumstances. Drafters usually end up playing mono color when that color is wide open during the draft. This causes them to get an unusually high amount of powerful cards, since no other drafter is taking them. So we can hypothesize that mono-color decks are good because the draft went well, not because they are inherently powerful. Meaning that they should have an unusually high amount of powerful cards. <!-- Insert link to when we look at this.--> We will expolore mono-white and mono-green in more depth later, but for now we are going to leave them out of our analysis because we want to provide insight on common draft circumstances, I.E. two-color decks.
+
 <!--
 - Talk about how the 2 color pairs make up like 95% of the meta so that is what we will be filtering
   for only.
 -->
+
+<!--
+For this query "META SHARE BY COLOR COMBINATION (all possible combinations)"
+- As you can see, 2 color decks make up the majority of the meta. We will be focusing on these
+- Too low of a percent meta share means that the analysis is of little relevance to players since they are more than likely not going to play those colors and further that the analysis would be not statistically relevant since their are too few examples.
+- Important note: doing analysis on games data is looking at games that are played with decks rather than archetypes drafted. So decks that win more will have a disproportionate share of the meta just because they have more games?
+- Make sure to mention how splashing works with like 2 vs 3 color decks. 2 color decks that splash are included under dual color. According to 17lands: "Decks are considered to be splashing a color if they have 1-3 cards in a given color. Any more than that, and it's considered a "main" color."
+-->
+## Splash Analysis
+
+
 <div align="center">
 
 # IN PROGRESS
 
-<sub>Last updated 05-06-2026</sub>
+<sub>Last updated 12-06-2026 </sub>
 
 </div>
 
